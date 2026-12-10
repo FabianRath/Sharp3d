@@ -17,6 +17,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<IEngineAbstractionLayerFactory, EngineAbstractionLayerFactory>();
 builder.Services.AddSingleton<IEngineAbstractionLayerFactoryProvider, EngineAbstractionLayerFactoryProvider>();
 builder.Services.AddSingleton<ISynergyCalculationService, SynergyCalculationService>();
+// 🎮 Gamification and wellbeing services (essential for any 3D engine)
+builder.Services.AddSingleton<VectorGolfService>();
+builder.Services.AddSingleton<MotivationService>();
 
 // 🏗️ Step 3: Build the application (now it is built)
 var app = builder.Build();
@@ -30,6 +33,8 @@ app.MapVectorEndpoints();
 app.MapMeshEndpoints();
 app.MapRenderEndpoints();
 app.MapRaytracingEndpoints();
+app.MapMinigameEndpoints(); // 🏌️ Fun!
+app.MapMotivationEndpoints(); // 💡 Inspiration!
 
 // 🏁 Step 6: Run the application! Let's go! 🎉
 app.Run();

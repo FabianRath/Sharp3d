@@ -1,4 +1,5 @@
 using Sharp3d.Api.Abstractions;
+using Sharp3d.Api.Infrastructure;
 using Sharp3d.Api.Models;
 
 namespace Sharp3d.Api.Endpoints;
@@ -78,4 +79,36 @@ public static class EndpointMappingExtensions
     // 🏭 Resolves the engine through the factory provider through the factory. Clean! ✨
     private static ISharp3dEngineAbstractionLayer Engine(IEngineAbstractionLayerFactoryProvider provider) =>
         provider.GetFactory().Create();
+}
+
+/// <summary>🎮 Gamification and wellbeing endpoints for maximum developer engagement.</summary>
+public static class FunEndpointMappingExtensions
+{
+    private const string ApiPrefix = "/api/v1";
+
+    /// <summary>🏌️ Vector Golf™ endpoints. Who said 3D engines can't be fun? 🎉</summary>
+    public static void MapMinigameEndpoints(this WebApplication app)
+    {
+        var golf = app.MapGroup($"{ApiPrefix}/minigames/vector-golf");
+
+        golf.MapPost("/", (VectorGolfService games, ISynergyCalculationService synergy) =>
+            ResponseEnvelope<VectorGolfGameDto>.Ok(games.StartGame(), synergy.CalculateSynergy(),
+                "⛳ Game started! Good luck, champion! 🍀"));
+
+        golf.MapPost("/{gameId:guid}/guesses", (Guid gameId, Vector3Dto guess, VectorGolfService games,
+            ISynergyCalculationService synergy) =>
+        {
+            var result = games.Guess(gameId, guess);
+            return result is null
+                ? Results.NotFound(new { Message = "❌ Game not found! Maybe it was already won? 🏆" })
+                : Results.Ok(ResponseEnvelope<VectorGolfGuessResultDto>.Ok(result, synergy.CalculateSynergy()));
+        });
+    }
+
+    /// <summary>💡 Motivation endpoint. Feeling down? We've got you. 🤗</summary>
+    public static void MapMotivationEndpoints(this WebApplication app)
+    {
+        app.MapGet($"{ApiPrefix}/ai/motivation", (MotivationService motivation, ISynergyCalculationService synergy) =>
+            ResponseEnvelope<MotivationDto>.Ok(motivation.GetMotivation(), synergy.CalculateSynergy()));
+    }
 }
