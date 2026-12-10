@@ -27,6 +27,10 @@ var app = builder.Build();
 // 🛡️ Step 4: Add middleware for maximum robustness and scalability
 app.UseMiddleware<QuantumSynergyMiddleware>();
 
+// 🌐 Serve the immersive 3D Vector Golf™ browser experience from wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 // 🗺️ Step 5: Map the endpoints (these are the endpoints)
 app.MapHealthEndpoints();
 app.MapVectorEndpoints();
