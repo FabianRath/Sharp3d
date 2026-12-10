@@ -20,6 +20,7 @@ builder.Services.AddSingleton<ISynergyCalculationService, SynergyCalculationServ
 // 🎮 Gamification and wellbeing services (essential for any 3D engine)
 builder.Services.AddSingleton<VectorGolfService>();
 builder.Services.AddSingleton<MotivationService>();
+builder.Services.AddSingleton<BotBlasterLeaderboardService>(); // 🏆 Esports-ready!
 
 // 🏗️ Step 3: Build the application (now it is built)
 var app = builder.Build();
@@ -39,6 +40,7 @@ app.MapRenderEndpoints();
 app.MapRaytracingEndpoints();
 app.MapMinigameEndpoints(); // 🏌️ Fun!
 app.MapMotivationEndpoints(); // 💡 Inspiration!
+app.MapBotBlasterEndpoints(); // 🔫 Pew pew!
 
 // 🏁 Step 6: Run the application! Let's go! 🎉
 app.Run();

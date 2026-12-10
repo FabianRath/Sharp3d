@@ -112,3 +112,31 @@ public static class FunEndpointMappingExtensions
             ResponseEnvelope<MotivationDto>.Ok(motivation.GetMotivation(), synergy.CalculateSynergy()));
     }
 }
+
+/// <summary>🔫 Bot Blaster 3000™ esports endpoints.</summary>
+public static class BotBlasterEndpointMappingExtensions
+{
+    private const string ApiPrefix = "/api/v1";
+
+    public static void MapBotBlasterEndpoints(this WebApplication app)
+    {
+        var scores = app.MapGroup($"{ApiPrefix}/minigames/bot-blaster/scores");
+
+        scores.MapGet("/", (BotBlasterLeaderboardService leaderboard, ISynergyCalculationService synergy) =>
+            ResponseEnvelope<LeaderboardEntryDto[]>.Ok(leaderboard.GetLeaderboard(), synergy.CalculateSynergy()));
+
+        scores.MapPost("/", (SubmitScoreRequestDto request, BotBlasterLeaderboardService leaderboard,
+            ISynergyCalculationService synergy) =>
+        {
+            var result = leaderboard.Submit(request);
+            return result is null
+                ? Results.BadRequest(new
+                {
+                    Message = $"❌ Invalid score! Names need 1-{BotBlasterLeaderboardService.MaxNameLength} characters "
+                        + "and scores must be legit 🕵️",
+                })
+                : Results.Ok(ResponseEnvelope<SubmitScoreResultDto>.Ok(result, synergy.CalculateSynergy(),
+                    "🏆 Score submitted to the global leaderboard! 🌍"));
+        });
+    }
+}

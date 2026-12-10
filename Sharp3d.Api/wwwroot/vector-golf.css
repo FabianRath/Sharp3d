@@ -39,6 +39,9 @@ html, body {
 }
 .badge.ai { background: var(--accent-2); color: var(--text); }
 
+nav { pointer-events: auto; color: var(--muted); font-size: 14px; margin-top: 4px; }
+nav a { color: var(--accent); }
+
 .motivation { margin: 6px 0 0; color: var(--muted); font-style: italic; max-width: 60ch; }
 
 .panel {
