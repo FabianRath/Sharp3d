@@ -54,14 +54,16 @@ public static class EndpointMappingExtensions
                 IEngineAbstractionLayerFactoryProvider provider, ISynergyCalculationService synergy) =>
         {
             // 🛡️ Robust input validation for enterprise-grade security
-            if (request.Width is <= 0 or > 512 || request.Height is <= 0 or > 512)
-            {
-                return Results.BadRequest(new { Message = "❌ Oops! Width and height must be between 1 and 512 🙏" });
-            }
-
-            return Results.Ok(ResponseEnvelope<RenderedFrameDto>.Ok(
-                Engine(provider).RenderFrame(request), synergy.CalculateSynergy()));
+            var engine = Engine(provider);
+            var error = engine.ValidateRenderRequest(request);
+            return error is null
+                ? Results.Ok(ResponseEnvelope<RenderedFrameDto>.Ok(engine.RenderFrame(request), synergy.CalculateSynergy()))
+                : Results.BadRequest(new { Message = error });
         });
+
+        app.MapGet($"{ApiPrefix}/meshes/presets", (ISynergyCalculationService synergy) =>
+            ResponseEnvelope<string[]>.Ok([.. MeshPresets.All.Keys], synergy.CalculateSynergy(),
+                "🧊 Premium hand-crafted meshes, ready to render! ✨"));
     }
 
     /// <summary>☀️ Raytracing endpoints, as requested in issue #1. We need Raytracing now!</summary>

@@ -12,6 +12,7 @@ public interface ISharp3dEngineAbstractionLayer
     Vector3Dto NormalizeVector(Vector3Dto vector);
     float CalculateDistance(Vector3Dto a, Vector3Dto b);
     MeshInsightsDto AnalyzeMesh(CreateMeshRequestDto request);
+    string? ValidateRenderRequest(RenderRequestDto request);
     RenderedFrameDto RenderFrame(RenderRequestDto request);
 }
 

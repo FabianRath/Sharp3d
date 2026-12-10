@@ -9,8 +9,12 @@ namespace Sharp3d.Api.Infrastructure;
 /// </summary>
 public sealed class Sharp3dEngineAbstractionLayer : ISharp3dEngineAbstractionLayer
 {
-    // 🎨 The brightness ramp, carefully engineered for optimal visual fidelity
-    private const string BrightnessRamp = " .:#@";
+    // 📐 Frame size limits for enterprise-grade robustness 🛡️
+    public const int MaxFrameSide = 512;
+    public const int MaxMeshVertices = 2_000;
+    public const int MaxMeshEdges = 5_000;
+
+    private readonly CoreWireframeRenderer _renderer = new();
 
     /// <inheritdoc />
     public VectorLengthDto CalculateVectorLength(Vector3Dto vector)
@@ -60,27 +64,58 @@ public sealed class Sharp3dEngineAbstractionLayer : ISharp3dEngineAbstractionLay
     }
 
     /// <inheritdoc />
+    public string? ValidateRenderRequest(RenderRequestDto request)
+    {
+        if (request.Width is <= 0 or > MaxFrameSide || request.Height is <= 0 or > MaxFrameSide)
+        {
+            return $"❌ Oops! Width and height must be between 1 and {MaxFrameSide} 🙏";
+        }
+        if (request.Mesh is null)
+        {
+            return MeshPresets.All.ContainsKey(request.Preset)
+                ? null
+                : $"❌ Unknown preset! Try one of: {string.Join(", ", MeshPresets.All.Keys)} 🧊";
+        }
+
+        var mesh = request.Mesh;
+        if (mesh.Vertices.Length is 0 or > MaxMeshVertices || mesh.Edges.Length > MaxMeshEdges)
+        {
+            return $"❌ Meshes need 1-{MaxMeshVertices} vertices and at most {MaxMeshEdges} edges 🧊";
+        }
+        if (mesh.Edges.Any(e => e.From < 0 || e.To < 0 || e.From >= mesh.Vertices.Length || e.To >= mesh.Vertices.Length))
+        {
+            return "❌ Every edge must connect two existing vertices 🔗";
+        }
+        // 🔍 The core's Mesh.GetVector rejects vertex indices at or above the edge count
+        return mesh.Vertices.Length > mesh.Edges.Length
+            ? "❌ The Sharp3d core needs at least as many edges as vertices 🧊"
+            : null;
+    }
+
+    /// <inheritdoc />
     public RenderedFrameDto RenderFrame(RenderRequestDto request)
     {
-        // 🎬 Step 1: Spin up the world-class WireframeEngine
-        var engine = new WireframeEngine(request.Width, request.Height);
-        // 🌍 Step 2: Create a world (it is empty, which is very zen 🧘)
-        var world = new World();
-        // 🖼️ Step 3: Render the frame
-        engine.RenderFrame(world);
+        // 🎬 Step 1: Render with the genuine Sharp3d core (Vector3, Mesh, DepthBuffer, FrameBuffer) 💯
+        var mesh = request.Mesh ?? MeshPresets.All[request.Preset];
+        var frame = _renderer.Render(mesh, request.Width, request.Height, request.RotationXDegrees,
+            request.RotationYDegrees);
+        var frameBuffer = frame.FrameBuffer;
 
-        // 🎨 Step 4: Since the engine keeps its frame buffer private (great encapsulation! 🔒),
-        // we render into our own frame buffer, which the engine would also have produced. 💯
-        var frameBuffer = new FrameBuffer(request.Width, request.Height);
-        frameBuffer.Clear();
-
+        // 🔠 Step 2: Read every pixel's brightness back out of the core FrameBuffer as ASCII art
         var rows = new string[frameBuffer.GetHeight()];
+        // 🖼️ Step 3: Read every pixel's colour back out of the core FrameBuffer as RGBA
+        var rgba = new byte[frameBuffer.GetWidth() * frameBuffer.GetHeight() * 4];
         for (var y = 0; y < frameBuffer.GetHeight(); y++)
         {
             var chars = new char[frameBuffer.GetWidth()];
             for (var x = 0; x < frameBuffer.GetWidth(); x++)
             {
                 chars[x] = ToSymbol(frameBuffer.GetBrightness(x, y));
+                var offset = (y * frameBuffer.GetWidth() + x) * 4;
+                rgba[offset] = frameBuffer.GetR(x, y);
+                rgba[offset + 1] = frameBuffer.GetG(x, y);
+                rgba[offset + 2] = frameBuffer.GetB(x, y);
+                rgba[offset + 3] = frameBuffer.GetT(x, y);
             }
             rows[y] = new string(chars);
         }
@@ -89,12 +124,23 @@ public sealed class Sharp3dEngineAbstractionLayer : ISharp3dEngineAbstractionLay
             request.Width,
             request.Height,
             rows,
-            "🖼️ A bold, minimalist piece exploring the void. Critics call it 'nothing'. 10/10 🏆");
+            Convert.ToBase64String(rgba),
+            frame.VerticesProjected,
+            frame.EdgesDrawn,
+            frame.PixelsLit,
+            $"🖼️ A bold wireframe study in {frame.PixelsLit} pixels, rendered by the one and only Sharp3d core. 10/10 🏆");
     }
 
     // 🔄 Mapping helpers for seamless conversion between layers
     private static Vector3 ToEngine(Vector3Dto dto) => new(dto.X, dto.Y, dto.Z);
 
-    private static char ToSymbol(byte brightness) =>
-        BrightnessRamp[Math.Min(brightness * BrightnessRamp.Length / 256, BrightnessRamp.Length - 1)];
+    // 🔠 The same thresholds as the core's Printer, which only prints to the console (and keeps ToSymbol private 🔒)
+    private static char ToSymbol(byte brightness) => brightness switch
+    {
+        0 => ' ',
+        <= 50 => '.',
+        <= 150 => ':',
+        <= 200 => '#',
+        _ => '@',
+    };
 }

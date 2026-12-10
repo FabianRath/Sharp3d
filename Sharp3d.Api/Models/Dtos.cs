@@ -20,8 +20,24 @@ public sealed record VectorLengthDto(Vector3Dto Vector, float Length);
 /// <summary>🧮 Request to compute the distance between two vectors.</summary>
 public sealed record DistanceRequestDto(Vector3Dto A, Vector3Dto B);
 
-/// <summary>🖼️ Request to render a frame.</summary>
-public sealed record RenderRequestDto(int Width = 64, int Height = 16);
+/// <summary>
+/// 🖼️ Request to render a frame with the Sharp3d core. Pick a preset or bring your own mesh (it wins if both are set).
+/// </summary>
+public sealed record RenderRequestDto(
+    int Width = 64,
+    int Height = 32,
+    string Preset = "cube",
+    float RotationXDegrees = 25,
+    float RotationYDegrees = 35,
+    CreateMeshRequestDto? Mesh = null);
 
-/// <summary>🎨 A beautifully rendered frame, delivered as ASCII art.</summary>
-public sealed record RenderedFrameDto(int Width, int Height, string[] AsciiArt, string ArtisticInterpretation);
+/// <summary>🎨 A beautifully rendered frame: ASCII art and raw RGBA pixels, straight out of the core FrameBuffer.</summary>
+public sealed record RenderedFrameDto(
+    int Width,
+    int Height,
+    string[] AsciiArt,
+    string RgbaBase64,
+    int VerticesProjected,
+    int EdgesDrawn,
+    int PixelsLit,
+    string ArtisticInterpretation);
