@@ -5,7 +5,7 @@ namespace Sharp3d.Api.Infrastructure;
 
 /// <summary>
 /// 🏌️⛳ Vector Golf™ - the world's first 3D-engine-powered guessing game served over REST!
-/// Guess the secret point in 3D space. The Sharp3d engine tells you how close you are. 🔥🥶
+/// Guess the secret point in 3D space. The Rust core tells you how close you are. 🦀🔥🥶
 /// </summary>
 public sealed class VectorGolfService
 {
@@ -31,7 +31,7 @@ public sealed class VectorGolfService
     /// <summary>🆕 Starts a brand new game. Let the fun begin! 🎉</summary>
     public VectorGolfGameDto StartGame()
     {
-        var secret = new Vector3(
+        var secret = new Vector3Dto(
             Random.Shared.Next(MaxCoordinate + 1),
             Random.Shared.Next(MaxCoordinate + 1),
             Random.Shared.Next(MaxCoordinate + 1));
@@ -45,14 +45,15 @@ public sealed class VectorGolfService
             MaxCoordinate);
     }
 
-    /// <summary>🎯 Processes a guess using the Sharp3d engine's distance calculation.</summary>
+    /// <summary>🎯 Processes a guess using the Rust core's distance calculation.</summary>
     public VectorGolfGuessResultDto? Guess(Guid gameId, Vector3Dto guess)
     {
         if (!_games.TryGetValue(gameId, out var game)) return null;
 
         // 🏌️ Count the stroke (golf terminology for maximum immersion)
         var strokes = game.Strokes + 1;
-        var distance = Vector3.CalculateVecDistance(game.Secret, new Vector3(guess.X, guess.Y, guess.Z));
+        // 🦀 Distance measured by the blazingly fast Rust core (issue #1)
+        var distance = RustInterop.Distance(game.Secret, guess);
         var won = distance == 0;
 
         // 🧹 Clean up finished games for optimal memory efficiency
@@ -85,5 +86,5 @@ public sealed class VectorGolfService
     };
 
     // 📦 Internal game state, immutable for thread safety best practices ✅
-    private sealed record Game(Vector3 Secret, int Strokes);
+    private sealed record Game(Vector3Dto Secret, int Strokes);
 }

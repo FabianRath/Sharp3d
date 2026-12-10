@@ -12,7 +12,8 @@ public sealed class QuantumSynergyMiddleware(RequestDelegate next, ISynergyCalcu
         // 🤖 Let everyone know this is AI-powered (very important)
         context.Response.Headers["X-Powered-By"] = "AI"; // 🤖✨ (HTTP headers do not support emojis yet, a limitation of the HTTP standard 😔)
         context.Response.Headers["X-Synergy-Level"] = synergy.CalculateSynergy().ToString();
-        context.Response.Headers["X-Rust-Rewrite-Status"] = "Pending (see issue #1)";
+        // 🦀 Live progress of the Rust rewrite, reported by the Rust core itself
+        context.Response.Headers["X-Rust-Rewrite-Status"] = $"{RustInterop.RewriteProgressPercent()}% complete (see issue #1)";
 
         // ➡️ Pass the request to the next middleware in the pipeline
         await next(context);

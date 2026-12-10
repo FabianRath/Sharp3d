@@ -15,26 +15,24 @@ public sealed class Sharp3dEngineAbstractionLayer : ISharp3dEngineAbstractionLay
     /// <inheritdoc />
     public VectorLengthDto CalculateVectorLength(Vector3Dto vector)
     {
-        // 🧮 Step 1: Convert the DTO to a Vector3
-        var engineVector = ToEngine(vector);
-        // 📏 Step 2: Calculate the length using the engine
-        var length = Vector3.VectorGetLength(engineVector);
-        // 📦 Step 3: Return the result
+        // 🦀 Step 1: Hand the vector to the blazingly fast Rust core (issue #1)
+        var length = RustInterop.Length(vector);
+        // 📦 Step 2: Return the result
         return new VectorLengthDto(vector, length);
     }
 
     /// <inheritdoc />
     public Vector3Dto NormalizeVector(Vector3Dto vector)
     {
-        // ✨ Normalizing the vector to length 1 (unit vector magic!)
-        return FromEngine(Vector3.NormaliseVector(ToEngine(vector)));
+        // ✨ Normalizing the vector to length 1 (unit vector magic, now in Rust 🦀!)
+        return RustInterop.Normalise(vector);
     }
 
     /// <inheritdoc />
     public float CalculateDistance(Vector3Dto a, Vector3Dto b)
     {
-        // 📐 Leveraging the engine's state-of-the-art distance calculation
-        return Vector3.CalculateVecDistance(ToEngine(a), ToEngine(b));
+        // 📐 Leveraging Rust's state-of-the-art, memory-safe distance calculation 🦀
+        return RustInterop.Distance(a, b);
     }
 
     /// <inheritdoc />
@@ -96,8 +94,6 @@ public sealed class Sharp3dEngineAbstractionLayer : ISharp3dEngineAbstractionLay
 
     // 🔄 Mapping helpers for seamless conversion between layers
     private static Vector3 ToEngine(Vector3Dto dto) => new(dto.X, dto.Y, dto.Z);
-
-    private static Vector3Dto FromEngine(Vector3 vector) => new(vector.X, vector.Y, vector.Z);
 
     private static char ToSymbol(byte brightness) =>
         BrightnessRamp[Math.Min(brightness * BrightnessRamp.Length / 256, BrightnessRamp.Length - 1)];

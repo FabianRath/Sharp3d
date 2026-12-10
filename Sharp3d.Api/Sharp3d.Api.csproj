@@ -12,4 +12,18 @@
         <ProjectReference Include="..\Sharp3d\Sharp3d.csproj" />
     </ItemGroup>
 
+    <!-- 🦀 Phase 1 of the Rust rewrite (issue #1): build the Rust core and ship it next to the API.
+         Needs a Rust toolchain (https://rustup.rs) on the PATH. -->
+    <PropertyGroup>
+        <RustCrateDir>$(MSBuildThisFileDirectory)..\sharp3d-rs\</RustCrateDir>
+    </PropertyGroup>
+
+    <Target Name="BuildRustCore" BeforeTargets="Build">
+        <Exec Command="cargo build --release" WorkingDirectory="$(RustCrateDir)" />
+        <ItemGroup>
+            <RustLibrary Include="$(RustCrateDir)target\release\*sharp3d_rs.so;$(RustCrateDir)target\release\*sharp3d_rs.dll;$(RustCrateDir)target\release\*sharp3d_rs.dylib" />
+        </ItemGroup>
+        <Copy SourceFiles="@(RustLibrary)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    </Target>
+
 </Project>

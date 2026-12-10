@@ -71,7 +71,7 @@ public static class EndpointMappingExtensions
             Results.Json(new
             {
                 Success = false,
-                Message = "🔜 Raytracing is coming soon! It will be BETTER after the Rust rewrite 🦀🚀",
+                Message = $"🔜 Raytracing is coming soon! The Rust rewrite is already {RustInterop.RewriteProgressPercent()}% done 🦀🚀",
                 Eta = "Q3 (of some year) 📅",
             }, statusCode: StatusCodes.Status501NotImplemented));
     }
