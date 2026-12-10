@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <!-- 🚀 Enterprise-grade, cloud-native, AI-ready REST API layer for the Sharp3d engine 🚀 -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- 🔗 Seamlessly integrating with the core engine for maximum synergy -->
+        <ProjectReference Include="..\Sharp3d\Sharp3d.csproj" />
+    </ItemGroup>
+
+</Project>
